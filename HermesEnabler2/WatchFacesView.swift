@@ -6,9 +6,9 @@ struct WatchFacesView: View {
 
     // Physical pixel size of this display, e.g. 416 x 496 on 46 mm models.
     private var physicalPixels: CGSize {
-        let device = WKInterfaceDevice.currentDevice()
-        return CGSize(width: llround(device.screenBounds.size.width * device.screenScale),
-                      height: llround(device.screenBounds.size.height * device.screenScale))
+        let device = WKInterfaceDevice.current()
+        return CGSize(width: Int((device.screenBounds.size.width * device.screenScale).rounded()),
+                      height: Int((device.screenBounds.size.height * device.screenScale).rounded()))
     }
 
     private var isFortySixMillimeterClass: Bool {
