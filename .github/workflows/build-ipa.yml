@@ -11,7 +11,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Xcode 27 image (macOS 27): the upstream project file uses objectVersion 110,
+    # which requires Xcode 27 and is not readable by Xcode 26 on macos-latest.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - name: Apply S10 46mm fix patch
