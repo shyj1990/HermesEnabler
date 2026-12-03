@@ -1,0 +1,26 @@
+name: Build unsigned IPA
+
+# Builds the unsigned HermesCompanion IPA (iPhone app + embedded Watch app)
+# with scripts/create_ipa.sh on a macOS runner. Sign the artifact yourself
+# (Sideloadly on macOS, or WatchBridge on Windows) before installing.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply S10 46mm fix patch
+        run: git apply --verbose fix-screen-presets.patch
+      - name: Build unsigned IPA
+        run: ./scripts/create_ipa.sh
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HermesEnabler-unsigned-ipa
+          path: build/ipa/HermesEnabler.ipa
+          if-no-files-found: error

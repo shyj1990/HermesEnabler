@@ -1,7 +1,19 @@
 import SwiftUI
+import WatchKit
 
 struct WatchFacesView: View {
     let model: ContentModel
+
+    // Physical pixel size of this display, e.g. 416 x 496 on 46 mm models.
+    private var physicalPixels: CGSize {
+        let device = WKInterfaceDevice.currentDevice()
+        return CGSize(width: llround(device.screenBounds.size.width * device.screenScale),
+                      height: llround(device.screenBounds.size.height * device.screenScale))
+    }
+
+    private var isFortySixMillimeterClass: Bool {
+        physicalPixels == CGSize(width: 416, height: 496)
+    }
 
     var body: some View {
         List {
@@ -28,7 +40,12 @@ struct WatchFacesView: View {
                         LabeledContent("Ultra Face Layout", value: "Not Active")
                     }
                 } footer: {
-                    Text("A larger layout may not fit your screen and may affect other faces and complications. Changes apply immediately; restart the watch to reload them.")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("A larger layout may not fit your screen and may affect other faces and complications. Changes apply immediately; restart the watch to reload them.")
+                        if isFortySixMillimeterClass {
+                            Text("On this 46 mm display, Class 29 can leave a thin duplicated strip on the right edge, and Class 38 keeps Ultra faces closest to their intended design. For the best Ultra face fit, pick Class 38 and set Screen Resolution to Ultra · 49 mm (410 × 502) in Display & Controls. Restore the original resolution to go back.")
+                        }
+                    }
                 }
             }
         }

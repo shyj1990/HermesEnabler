@@ -74,8 +74,14 @@ final class ContentModel {
         ResolutionPreset(title: "S7–S9 · 41 mm", width: 352, height: 430),
         ResolutionPreset(title: "S7–S9 · 45 mm", width: 396, height: 484),
         ResolutionPreset(title: "S10–S12 · 42 mm", width: 374, height: 446),
-        ResolutionPreset(title: "S10–S12 · 46 mm", width: 416, height: 496)
+        ResolutionPreset(title: "S10–S12 · 46 mm", width: 416, height: 496),
+        ResolutionPreset(title: "Ultra · 49 mm", width: 410, height: 502)
     ]
+
+    // The Ultra 49 mm canvas is not a physical device size; it is only shown
+    // and accepted while Ultra Faces are enabled (see ResolutionOptionsView
+    // and BQSetScreenResolution).
+    static let ultraCanvasPresetWidth = 410
     
     struct RegionOption: Identifiable {
         let title: String

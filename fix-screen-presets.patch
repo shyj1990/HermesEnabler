@@ -1,0 +1,35 @@
+--- a/HermesEnabler2/BQCore.m
++++ b/HermesEnabler2/BQCore.m
+@@ -2297,7 +2297,16 @@
+ 
+ BOOL BQSetScreenResolution(NSInteger width, NSInteger height, NSString **err) {
+     BOOL restore = width == 0 && height == 0;
+-    if (!restore && !((width == 324 && height == 394) ||
++    // The Ultra 49 mm canvas (410 x 502) is not the physical size of any
++    // non-Ultra watch. It is only meaningful while Ultra Faces are enabled:
++    // consumers that size their layouts from the reported dimensions then use
++    // the exact canvas the Ultra assets were designed for. On 46 mm-class
++    // screens (416 x 496) this removes the duplicated strip seen with screen
++    // class 29 and keeps the height loss of screen class 38 (502 designed vs
++    // 496 physical) inside the face's safe margin. Gate it so it cannot be
++    // applied by accident on a watch that never enabled Ultra Faces.
++    BOOL ultraCompensation = width == 410 && height == 502;
++    if (!restore && !ultraCompensation && !((width == 324 && height == 394) ||
+                       (width == 368 && height == 448) ||
+                       (width == 352 && height == 430) ||
+                       (width == 396 && height == 484) ||
+@@ -2305,6 +2314,14 @@
+                       (width == 416 && height == 496))) {
+         if (err) *err = NSLocalizedString(@"Unsupported screen resolution preset.", nil);
+         return NO;
++    }
++    if (ultraCompensation) {
++        BOOL ultraFacesEnabled = NO;
++        if (!BQGetUltraFacesEnabled(&ultraFacesEnabled, err)) return NO;
++        if (!ultraFacesEnabled) {
++            if (err) *err = NSLocalizedString(@"The Ultra 49 mm canvas requires Ultra Faces to be enabled.", nil);
++            return NO;
++        }
+     }
+     if (!BQBackupExists()) {
+         if (err) *err = NSLocalizedString(@"Back up MobileGestalt first.", nil);
