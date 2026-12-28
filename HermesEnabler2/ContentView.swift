@@ -1,6 +1,16 @@
 import SwiftUI
 
 struct ContentView: View {
+    var body: some View {
+        if WatchBuildSupport.isCurrentBuildSupported {
+            SupportedContentView()
+        } else {
+            ContinueOnPhoneView()
+        }
+    }
+}
+
+private struct SupportedContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var model = ContentModel()
 

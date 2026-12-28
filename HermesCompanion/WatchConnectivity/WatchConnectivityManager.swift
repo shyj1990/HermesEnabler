@@ -35,6 +35,28 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
     @Published var lastVerificationMessage = ""
 
     private var session: WCSession?
+    private var pendingFaceSyncStatus: [String: Any]?
+
+    func reportFaceSyncAvailability(_ available: Bool?) {
+        pendingFaceSyncStatus = [
+            "status": available.map { $0 ? "ready" : "unavailable" } ?? "checking",
+            "date": Date()
+        ]
+        sendFaceSyncStatus()
+    }
+
+    private func sendFaceSyncStatus() {
+        guard let session, session.activationState == .activated,
+              let pendingFaceSyncStatus else { return }
+        var context = session.applicationContext
+        context["faceSync"] = pendingFaceSyncStatus
+        do {
+            try session.updateApplicationContext(context)
+            self.pendingFaceSyncStatus = nil
+        } catch {
+            print("[WC] Could not send face sync status: \(error.localizedDescription)")
+        }
+    }
 
     // MARK: - Backup model
 
@@ -163,8 +185,6 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
 
     override init() {
         super.init()
-
-        loadBackupHistory()
 
         guard WCSession.isSupported() else {
             print("[WC] WatchConnectivity not supported")
@@ -614,6 +634,7 @@ extension WatchConnectivityManager: WCSessionDelegate {
                 return
             }
 
+            self.sendFaceSyncStatus()
             let context = session.receivedApplicationContext
 
             if !context.isEmpty {

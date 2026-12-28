@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+
 // MARK: - Content View
 
 struct ContentView: View {
@@ -15,7 +16,26 @@ struct ContentView: View {
     @State private var showingAlert = false
 
     var body: some View {
+        Group {
+            if watchManager.buildVersion == "Unknown" {
+                WaitingForWatchView(watchManager: watchManager)
+            } else if WatchBuildSupport.isSupported(watchManager.buildVersion) {
+                mgView
+            } else {
+                FaceSyncView(watchManager: watchManager)
+            }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                watchManager.refreshConnectionStatus()
+                if WatchBuildSupport.isSupported(watchManager.buildVersion) {
+                    watchManager.loadBackupHistory()
+                }
+            }
+        }
+    }
 
+    private var mgView: some View {
         NavigationStack {
 
             ScrollView {
@@ -64,11 +84,8 @@ struct ContentView: View {
         } message: {
             Text(alertMessage)
         }
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
-                watchManager.refreshConnectionStatus()
-                watchManager.loadBackupHistory()
-            }
+        .task {
+            watchManager.loadBackupHistory()
         }
     }
 
